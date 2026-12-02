@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# מכון מור לסת״ם – אתר
 
-## Getting Started
+אתר בעברית (מימין לשמאל) ל־מור לוי, סופר סת״ם מוסמך. נבנה ב־Next.js + Tailwind, ומיועד לאחסון ב־Vercel ולמסד נתונים ב־Supabase.
 
-First, run the development server:
+## מה כבר עובד (שלב 1 – האתר הציבורי)
+
+- דף הבית, חנות עם לשוניות קטגוריה וסינון לכל קטגוריה, עמודי מוצר עם בחירת אפשרויות (גודל, סוג כתב, הידור ועוד) ומחיר שמתעדכן.
+- בקשת הזמנה / פנייה לבירורים / טופס יצירת קשר – נשלחים ל־`/api/requests`.
+- ספרי תורה הם קטגוריה בחנות, "לבירורים" בלבד.
+- אודות, מאמרים, מאמר, צור קשר, תקנון והצהרת נגישות (טיוטות).
+- כפתור וואטסאפ צף, תפריט נייד, התאמה מלאה לטלפון.
+
+## הרצה במחשב
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # בדיקה שהכול נבנה
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## איפה משנים תוכן
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| מה | קובץ |
+| --- | --- |
+| טלפון, וואטסאפ, מייל | `.env.local` (או `src/lib/site.ts`) |
+| מוצרים, אפשרויות ומחירים | `src/lib/catalog.ts` |
+| מאמרים | `src/lib/articles.ts` |
+| צבעים וגופנים | `src/app/globals.css` |
+| הלוגו (כתב סת״ם) | `src/lib/wordmark.ts` – נוצר מהגופן Stam Sefarad CLM |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+תמונות: כרגע יש מקומות שמורים (`ImagePlaceholder`). כשיגיעו צילומים – שמים אותם ב־`public/images` ומחליפים.
 
-## Learn More
+## העלאה לאוויר
 
-To learn more about Next.js, take a look at the following resources:
+1. מעלים את התיקייה ל־GitHub (מאגר `mor-stam-site`).
+2. ב־Vercel: Add New → Project → בוחרים את המאגר → Deploy.
+3. מוסיפים משתני סביבה לפי `.env.example`.
+4. ב־Supabase: יוצרים פרויקט, מריצים את `supabase/schema.sql` ב־SQL Editor, ומעתיקים את `SUPABASE_URL` ואת `SUPABASE_SERVICE_ROLE_KEY` ל־Vercel.
+5. מחברים את הדומיין ב־Vercel → Settings → Domains.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## השלבים הבאים
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- שלב 2: אזור ניהול – כניסה, הזמנות, מוצרים ומחירים, מלאי ועלויות, מאמרים (הטבלאות כבר מוגדרות ב־`supabase/schema.sql`).
+- שלב 3: דפי תשלום (אשראי + ביט) דרך חברת סליקה.

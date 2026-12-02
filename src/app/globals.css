@@ -1,26 +1,69 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-ink: #1e1a16;
+  --color-gold: #a8843c;
+  --color-gold-light: #d8c08a;
+  --color-parchment: #f5eedc;
+  --color-page: #fbf8f1;
+  --color-scroll: #efe3c4;
+  --color-muted: #6e655b;
+  --color-line: #e2d6be;
+  --color-wax: #7a2328;
+  --color-night: #15120f;
+  --color-whatsapp: #25d366;
+
+  --font-serif: "Frank Ruhl Libre", "David Libre", serif;
+  --font-sans: "Assistant", "Heebo", system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visible keyboard focus for accessibility */
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+.container-site {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+  .container-site {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* Simple prose for articles */
+.prose-he p {
+  font-size: 1.15rem;
+  line-height: 1.85;
+  margin-block: 1rem;
+}
+.prose-he h2 {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 1.6rem;
+  margin-top: 2rem;
+}
+.prose-he blockquote {
+  background: var(--color-parchment);
+  border-radius: 0.5rem;
+  padding: 1.25rem 1.5rem;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  margin-block: 1.5rem;
 }
