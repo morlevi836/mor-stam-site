@@ -81,7 +81,7 @@ export async function POST(req: Request) {
       method: "POST",
       headers: { Authorization: `Bearer ${resend}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: process.env.NOTIFY_FROM ?? "site@resend.dev",
+        from: process.env.NOTIFY_FROM || "מכון מור לסת״ם <onboarding@resend.dev>",
         to,
         subject: `${title} #${id ?? ""}: ${record.name}`,
         text: [record.summary, ...lines, `שם: ${record.name}`, `טלפון: ${record.phone}`, record.address && `כתובת: ${record.address}`, record.message && `הערות: ${record.message}`]
