@@ -1,15 +1,18 @@
-// Product catalog (example data).
-// In the next phase this moves to the database and is edited from the admin.
+// Catalog types + helpers.
+// The live shop reads categories and products from the database (edited in the admin).
+// The CATEGORIES / PRODUCTS below are only starter content that the admin can import once.
 // Price of a product = basePrice + the sum of the "delta" of every selected option.
 
 export type StockStatus = "in" | "low" | "mto" | "inquiry";
 
-export type OptionValue = { id: string; label: string; delta?: number };
+export type OptionValue = { id: string; label: string; delta?: number; /** short explanation shown when chosen */ hint?: string };
 export type OptionGroup = {
   id: string;
   label: string;
   values: OptionValue[];
   defaultId?: string;
+  /** a line of help under the option title */
+  help?: string;
 };
 
 export type Product = {
@@ -28,10 +31,19 @@ export type Product = {
   includes: string[];
   faq: [string, string][];
   imageCaption: string;
+  imageUrl?: string | null;
   featured?: boolean;
+  /** tracked combinations from the admin (no cost here – public data only) */
+  variants?: PublicVariant[];
 };
 
-export type CategorySlug = "mezuzot" | "tefillin" | "megillot" | "torah" | "klafim" | "packages";
+export type PublicVariant = {
+  selection: Record<string, string>;
+  price: number | null;
+  stock_state: "in" | "low" | "mto" | "out";
+};
+
+export type CategorySlug = string;
 
 export type Category = {
   slug: CategorySlug;
@@ -40,23 +52,75 @@ export type Category = {
   /** option-group ids that appear as filters in the shop */
   filters: string[];
   imageCaption: string;
+  imageUrl?: string | null;
+  showOnHome?: boolean;
 };
 
 // ---------- shared option groups
 const SCRIPT: OptionGroup = {
   id: "script",
   label: "סוג כתב",
+  help: "בוחרים לפי מנהג המשפחה. לא בטוחים? סמנו בטופס שתרצו ייעוץ.",
   values: [
-    { id: "sefaradi", label: "ספרדי (וועליש)" },
-    { id: "beit-yosef", label: "בית יוסף" },
-    { id: "ari", label: "האר״י" },
-    { id: "chabad", label: "חב״ד" },
+    { id: "sefaradi", label: "ספרדי (וועליש)", hint: "הכתב הנהוג בקהילות ספרד ועדות המזרח" },
+    { id: "beit-yosef", label: "בית יוסף", hint: "כתב אשכנזי לפי פסקי הבית יוסף – נפוץ אצל אשכנזים" },
+    { id: "ari", label: "האר״י", hint: "כתב אשכנזי לפי האר״י – נהוג אצל חסידים" },
+    { id: "chabad", label: "חב״ד", hint: "כתב האר״י בנוסח חב״ד" },
+  ],
+};
+
+const MEZUZAH_CASE: OptionGroup = {
+  id: "case",
+  label: "בית מזוזה",
+  help: "אפשר לקבל את המזוזה מוכנה לקביעה, עם בית מתאים לגודל.",
+  defaultId: "none",
+  values: [
+    { id: "none", label: "בלי בית", delta: 0 },
+    { id: "plastic", label: "בית אטום פשוט", delta: 20, hint: "שומר מפני רטיבות – מתאים גם לחוץ" },
+    { id: "wood", label: "בית עץ", delta: 90 },
+    { id: "metal", label: "בית מתכת מעוצב", delta: 160 },
+    { id: "silver", label: "בית כסף", delta: 480 },
+  ],
+};
+
+const TEFILLIN_STRAPS: OptionGroup = {
+  id: "straps",
+  label: "רצועות",
+  defaultId: "regular",
+  values: [
+    { id: "regular", label: "רצועות מהודרות", delta: 0 },
+    { id: "double", label: "שחורות משני הצדדים", delta: 250, hint: "הידור – רצועות צבועות שחור גם בצד הפנימי" },
+  ],
+};
+
+const TEFILLIN_COVER: OptionGroup = {
+  id: "cover",
+  label: "נרתיק לתפילין",
+  defaultId: "basic",
+  values: [
+    { id: "basic", label: "נרתיק מגן פשוט", delta: 0 },
+    { id: "velvet", label: "תיק קטיפה רקום", delta: 160 },
+    { id: "leather", label: "תיק עור", delta: 290 },
+    { id: "name", label: "תיק קטיפה + רקמת שם", delta: 240, hint: "את השם לרקמה כותבים בהערות בטופס" },
+  ],
+};
+
+const MEGILLAH_HANDLE: OptionGroup = {
+  id: "handle",
+  label: "עץ חיים / ידית",
+  defaultId: "wood",
+  values: [
+    { id: "none", label: "ללא", delta: 0 },
+    { id: "wood", label: "עץ חיים מעץ", delta: 150 },
+    { id: "olive", label: "עץ זית", delta: 250 },
+    { id: "silver", label: "ידית כסף", delta: 1200 },
   ],
 };
 
 const MEZUZAH_SIZES: OptionGroup = {
   id: "size",
   label: "גודל",
+  help: "12 ס״מ מתאים לרוב הדלתות בבית. לדלת כניסה ולפתחים רחבים – 15 ס״מ ומעלה.",
   defaultId: "12",
   values: [
     { id: "10", label: "10 ס״מ", delta: 0 },
@@ -71,6 +135,7 @@ const MEZUZAH_SIZES: OptionGroup = {
 const MINHAG: OptionGroup = {
   id: "minhag",
   label: "מנהג קשירה",
+  help: "הקשר של תפילין של ראש ואופן הכריכה – לפי מנהג המשפחה.",
   values: [
     { id: "sefaradi", label: "ספרדי" },
     { id: "ashkenazi", label: "אשכנזי" },
@@ -81,6 +146,7 @@ const MINHAG: OptionGroup = {
 const BATIM_SIZE: OptionGroup = {
   id: "batimSize",
   label: "גודל בתים",
+  help: "3.6–3.8 ס״מ הם הגדלים הנפוצים לבר מצווה ולמבוגרים.",
   defaultId: "3.6",
   values: [
     { id: "3.3", label: "3.3 ס״מ", delta: 0 },
@@ -92,13 +158,14 @@ const BATIM_SIZE: OptionGroup = {
 
 const MEGILLAH_SIZES: OptionGroup = {
   id: "megillahSize",
-  label: "גודל",
+  label: "מספר שורות וגובה",
+  help: "ככל שיש יותר שורות בעמוד – המגילה גבוהה יותר והכתב גדול ונוח לקריאה בציבור.",
   defaultId: "28",
   values: [
-    { id: "18", label: "18 ס״מ · 11 שורות", delta: 0 },
-    { id: "28", label: "28 ס״מ · 21 שורות", delta: 700 },
-    { id: "37", label: "37 ס״מ · 28 שורות", delta: 1500 },
-    { id: "42", label: "42 ס״מ · חב״ד", delta: 2300 },
+    { id: "18", label: "11 שורות · 18 ס״מ", delta: 0, hint: "קטנה ונוחה – לקריאה אישית ולמתנה" },
+    { id: "28", label: "21 שורות · 28 ס״מ", delta: 700, hint: "הגודל הנפוץ לבית" },
+    { id: "37", label: "28 שורות · 37 ס״מ", delta: 1500, hint: "מגילה גדולה – מתאימה לקריאה בבית הכנסת" },
+    { id: "42", label: "42 שורות · חב״ד", delta: 2300, hint: "בנוסח חב״ד" },
   ],
 };
 
@@ -144,13 +211,6 @@ export const CATEGORIES: Category[] = [
     imageCaption: "תמונה: ספר תורה",
   },
   {
-    slug: "klafim",
-    name: "קלפים",
-    intro: "קלפים מעובדים לסופרים ולמי שכותב – בגדלים שונים.",
-    filters: ["klafType", "size"],
-    imageCaption: "תמונה: קלף",
-  },
-  {
     slug: "packages",
     name: "חבילות",
     intro: "חבילות מוכנות – לבר מצווה ולבית חדש.",
@@ -159,9 +219,6 @@ export const CATEGORIES: Category[] = [
   },
 ];
 
-export function getCategory(slug: string) {
-  return CATEGORIES.find((c) => c.slug === slug);
-}
 
 // ---------- products (example prices – replace with real ones)
 export const PRODUCTS: Product[] = [
@@ -180,13 +237,15 @@ export const PRODUCTS: Product[] = [
       {
         id: "hidur",
         label: "רמת הידור",
+        help: "כל המזוזות כשרות לכתחילה ועוברות הגהת מחשב. ההבדל הוא ביופי ובדיוק של האותיות.",
         defaultId: "mehudar",
         values: [
-          { id: "kosher", label: "כשר", delta: -150 },
-          { id: "mehudar", label: "מהודר", delta: 0 },
-          { id: "mehudar-min", label: "מהודר מן המהודר", delta: 300 },
+          { id: "kosher", label: "כשר", delta: -150, hint: "כשר לכתחילה, כתב פשוט יותר" },
+          { id: "mehudar", label: "מהודר", delta: 0, hint: "אותיות מדויקות ויפות, תגים מלאים" },
+          { id: "mehudar-min", label: "מהודר מן המהודר", delta: 300, hint: "כתיבה איטית במיוחד והקפדה על כל חומרה" },
         ],
       },
+      MEZUZAH_CASE,
     ],
     includes: ["מזוזה כתובה על קלף, מגולגלת ועטופה", "הגהת מחשב ובדיקה ידנית", "תעודת בדיקה חתומה"],
     faq: [
@@ -207,6 +266,7 @@ export const PRODUCTS: Product[] = [
       { id: "size", label: "גודל", defaultId: "10", values: [{ id: "7", label: "7 ס״מ", delta: 0 }, { id: "10", label: "10 ס״מ", delta: 60 }] },
       SCRIPT,
       { id: "hidur", label: "רמת הידור", defaultId: "kosher", values: [{ id: "kosher", label: "כשר", delta: 0 }, { id: "mehudar", label: "מהודר", delta: 120 }] },
+      { ...MEZUZAH_CASE, values: MEZUZAH_CASE.values.filter((v) => v.id !== "silver") },
     ],
     includes: ["מזוזה מגולגלת ועטופה", "הגהת מחשב"],
     faq: [["צריך מזוזה בכל חדר?", "כל פתח שעומד בתנאי חיוב מזוזה – כן. אשמח לעזור לכם לעבור על הבית."]],
@@ -224,31 +284,34 @@ export const PRODUCTS: Product[] = [
     options: [
       {
         id: "type",
-        label: "סוג",
+        label: "סוג תפילין",
+        help: "ההבדל הוא בסדר הפרשיות בתוך הבתים.",
         defaultId: "rashi",
         values: [
-          { id: "rashi", label: "רש״י", delta: 0 },
-          { id: "rt", label: "רבינו תם", delta: 200 },
+          { id: "rashi", label: "רש״י", delta: 0, hint: "התפילין שכולם מניחים" },
+          { id: "rt", label: "רבינו תם", delta: 200, hint: "למי שנוהג להניח גם תפילין דרבינו תם" },
           { id: "pair", label: "זוג רש״י + ר״ת", delta: 3000 },
           { id: "shimusha", label: "שימושא רבה", delta: 400 },
         ],
       },
       {
         id: "batim",
-        label: "בתים",
+        label: "סוג הבתים",
         defaultId: "gasot",
         values: [
-          { id: "pshutot", label: "פשוטות", delta: -1900 },
-          { id: "dakot", label: "דקות", delta: -1100 },
-          { id: "gasot", label: "גסות", delta: 0 },
+          { id: "pshutot", label: "פשוטות", delta: -1900, hint: "עשויות מכמה חתיכות עור – הזולות ביותר, פחות עמידות" },
+          { id: "dakot", label: "דקות", delta: -1100, hint: "עור אחד דק – כשרות לכתחילה, פחות עמידות לאורך שנים" },
+          { id: "gasot", label: "גסות", delta: 0, hint: "מעור אחד עבה – ההידור המקובל, עמידות לשנים רבות" },
         ],
       },
       BATIM_SIZE,
       SCRIPT,
       MINHAG,
-      { id: "hand", label: "יד הנחה", values: [{ id: "left", label: "יד שמאל (רגיל)" }, { id: "right", label: "יד ימין (איטר)" }] },
+      { id: "hand", label: "יד הנחה", values: [{ id: "left", label: "יד שמאל (רגיל)" }, { id: "right", label: "יד ימין (איטר)", hint: "למי שכותב ביד שמאל" }] },
+      TEFILLIN_STRAPS,
+      TEFILLIN_COVER,
     ],
-    includes: ["פרשיות כתובות ומוגהות", "בתים ורצועות", "נרתיק מגן"],
+    includes: ["פרשיות כתובות ומוגהות", "בתים ורצועות", "נרתיק לפי הבחירה"],
     faq: [
       ["מה ההבדל בין גסות לדקות?", "בתים גסות עשויים מעור אחד עבה ועמידים לשנים רבות."],
       ["איזה גודל?", "3.6–3.8 ס״מ הם הגדלים הנפוצים לבר מצווה ולמבוגרים."],
@@ -268,9 +331,11 @@ export const PRODUCTS: Product[] = [
     checklist: MEGILLAH_CHECKLIST,
     options: [
       MEGILLAH_SIZES,
-      { id: "megillahType", label: "סוג מגילה", defaultId: "hamelech", values: [{ id: "hamelech", label: "\"המלך\"", delta: 300 }, { id: "regular", label: "רגילה", delta: 0 }] },
+      { id: "megillahType", label: "סוג מגילה", defaultId: "hamelech", values: [{ id: "hamelech", label: "\"המלך\"", delta: 300, hint: "כל עמוד (כמעט) פותח במילה \"המלך\"" }, { id: "regular", label: "רגילה", delta: 0 }] },
       SCRIPT,
       { id: "hidur", label: "רמת הידור", defaultId: "mehudar", values: [{ id: "mehudar", label: "מהודר", delta: 0 }, { id: "mehudar-min", label: "מהודר מן המהודר", delta: 600 }] },
+      MEGILLAH_HANDLE,
+      { id: "megCase", label: "בית למגילה", defaultId: "none", values: [{ id: "none", label: "בלי בית", delta: 0 }, { id: "wood", label: "בית עץ", delta: 250 }, { id: "silver", label: "בית כסף", delta: 1200 }] },
     ],
     includes: ["מגילה כתובה ומוגהת", "עצי מגילה", "אפשרות לבית למגילה"],
     faq: [
@@ -304,9 +369,11 @@ export const PRODUCTS: Product[] = [
     basePrice: null,
     stock: "inquiry",
     options: [
-      { id: "height", label: "גובה יריעה", defaultId: "45", values: ["36", "42", "45", "48", "52", "56"].map((h) => ({ id: h, label: `${h} ס״מ` })) },
+      { id: "height", label: "גובה יריעה", help: "45–48 ס״מ הם הגבהים הנפוצים לבית כנסת.", defaultId: "45", values: ["36", "42", "45", "48", "52", "56"].map((h) => ({ id: h, label: `${h} ס״מ` })) },
       SCRIPT,
-      { id: "torahType", label: "סוג", values: [{ id: "new", label: "כתיבה בהזמנה" }, { id: "ready", label: "ספר מוכן" }, { id: "partner", label: "שותפות בכתיבה" }] },
+      { id: "torahType", label: "סוג", values: [{ id: "new", label: "כתיבה בהזמנה" }, { id: "ready", label: "ספר מוכן" }, { id: "partner", label: "שותפות בכתיבה", hint: "כמה משפחות משתתפות יחד בספר אחד" }] },
+      { id: "torahCover", label: "לבוש הספר", values: [{ id: "mantle", label: "מעיל (נוסח אשכנז)" }, { id: "tik", label: "תיק (נוסח ספרד)" }, { id: "later", label: "נחליט בהמשך" }] },
+      { id: "dedication", label: "מטרה", values: [{ id: "iluy", label: "לעילוי נשמה" }, { id: "zchut", label: "לזכות המשפחה" }, { id: "shul", label: "לבית כנסת" }] },
     ],
     includes: ["שיחת היכרות ובחירת קלף וכתב", "כתיבה, הגהה ותפירה", "ליווי עד יום ההכנסה"],
     faq: [["כמה זמן לוקחת כתיבת ספר תורה?", "בדרך כלל בין 9 ל־12 חודשים."]],
@@ -341,42 +408,6 @@ export const PRODUCTS: Product[] = [
     imageCaption: "תמונה: תיקון יריעה",
   },
   {
-    slug: "klaf-mezuzah",
-    category: "klafim",
-    title: "קלף למזוזה",
-    short: "גדלים שונים לבחירה",
-    description: "קלף מעובד למזוזה.",
-    basePrice: 10,
-    stock: "in",
-    options: [
-      { id: "klafType", label: "סוג", values: [{ id: "mezuzah", label: "קלף למזוזה" }] },
-      { ...MEZUZAH_SIZES, defaultId: "10", values: MEZUZAH_SIZES.values.map((v, i) => ({ ...v, delta: i * 10 })) },
-    ],
-    includes: ["קלף מעובד"],
-    faq: [],
-    imageCaption: "תמונה: קלף למזוזה",
-  },
-  {
-    slug: "klaf-megillah",
-    category: "klafim",
-    title: "קלף למגילה",
-    short: "18 / 28 / 37 ס״מ · שרטוט כפול",
-    description: "קלף למגילה בשלושה גדלים, שרטוט כפול.",
-    basePrice: 650,
-    stock: "in",
-    checklist: {
-      title: "קלף למגילה בשלושה גדלים",
-      items: ["18 ס״מ גובה – 11 שורות (רוחב שורה 16 ס״מ)", "28 ס״מ גובה – 21 שורות", "37 ס״מ גובה – 28 שורות", "1 ס״מ גובה שורה, שרטוט כפול"],
-    },
-    options: [
-      { id: "klafType", label: "סוג", values: [{ id: "megillah", label: "קלף למגילה" }] },
-      { ...MEGILLAH_SIZES, values: MEGILLAH_SIZES.values.map((v) => ({ ...v, delta: 0 })) },
-    ],
-    includes: ["קלף מעובד ומשורטט"],
-    faq: [],
-    imageCaption: "תמונה: קלף למגילה",
-  },
-  {
     slug: "bar-mitzvah",
     category: "packages",
     title: "חבילת בר מצווה",
@@ -405,12 +436,14 @@ export const PRODUCTS: Product[] = [
   },
 ];
 
-export function getProduct(slug: string) {
-  return PRODUCTS.find((p) => p.slug === slug);
+/** The variant whose selection matches the chosen options (every key it defines must match) */
+export function matchVariant(p: Product, sel: Record<string, string>) {
+  return p.variants?.find((v) => Object.entries(v.selection).every(([k, val]) => sel[k] === val));
 }
 
-export function productsIn(category: CategorySlug) {
-  return PRODUCTS.filter((p) => p.category === category);
+export function stockFor(p: Product, sel: Record<string, string>): StockStatus | "out" {
+  const v = matchVariant(p, sel);
+  return v ? v.stock_state : p.stock;
 }
 
 export function priceRange(p: Product): [number, number] | null {
@@ -433,6 +466,8 @@ export function defaultSelection(p: Product): Record<string, string> {
 
 export function priceFor(p: Product, sel: Record<string, string>): number | null {
   if (p.basePrice === null) return null;
+  const v = matchVariant(p, sel);
+  if (v && v.price !== null) return v.price;
   let price = p.basePrice;
   for (const g of p.options) {
     const v = g.values.find((x) => x.id === sel[g.id]);
@@ -442,8 +477,8 @@ export function priceFor(p: Product, sel: Record<string, string>): number | null
 }
 
 /** All filter groups for a category, merged from its products' options */
-export function filterGroups(category: Category): OptionGroup[] {
-  const items = productsIn(category.slug);
+export function filterGroups(category: Category, products: Product[]): OptionGroup[] {
+  const items = products.filter((p) => p.category === category.slug);
   return category.filters
     .map((id) => {
       const values = new Map<string, OptionValue>();
@@ -459,7 +494,8 @@ export function filterGroups(category: Category): OptionGroup[] {
     .filter((g) => g.values.length > 0);
 }
 
-export const STOCK_LABEL: Record<StockStatus, string> = {
+export const STOCK_LABEL: Record<StockStatus | "out", string> = {
+  out: "אזל מהמלאי",
   in: "במלאי",
   low: "נותרו יחידות אחרונות",
   mto: "נכתב בהזמנה אישית",

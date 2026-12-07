@@ -1,7 +1,8 @@
 import Link from "next/link";
+import FadeImg from "./FadeImg";
 import { WORDMARK_PATHS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
-import { STOCK_LABEL, type StockStatus } from "@/lib/catalog";
-import { SITE, whatsappLink } from "@/lib/site";
+import { STOCK_LABEL, type Product, type StockStatus } from "@/lib/catalog";
+import { SITE } from "@/lib/site";
 
 export function Quill({ className = "", color = "#A8843C" }: { className?: string; color?: string }) {
   return (
@@ -25,13 +26,13 @@ export function Wordmark({ className = "" }: { className?: string }) {
 }
 
 export function Logo({ light = false, size = "md" }: { light?: boolean; size?: "sm" | "md" }) {
-  const h = size === "sm" ? "h-7" : "h-9";
+  const h = size === "sm" ? "h-7" : "h-6 sm:h-7 md:h-9";
   return (
-    <Link href="/" className={`flex items-center gap-3 ${light ? "text-parchment" : "text-ink"}`} aria-label={`${SITE.name} – דף הבית`}>
-      <Quill className={size === "sm" ? "h-9 w-9" : "h-11 w-11"} color={light ? "#F5EEDC" : "#A8843C"} />
-      <span className="flex flex-col items-start gap-1">
-        <Wordmark className={`${h} w-auto`} />
-        <span className={`text-[11px] font-semibold ${light ? "text-gold-light" : "text-gold"}`}>{SITE.tagline}</span>
+    <Link href="/" className={`flex min-w-0 shrink items-center gap-2 md:gap-3 ${light ? "text-parchment" : "text-ink"}`} aria-label={`${SITE.name}, ${SITE.tagline} – לדף הבית`}>
+      <Quill className={size === "sm" ? "h-9 w-9 shrink-0" : "h-8 w-8 shrink-0 md:h-11 md:w-11"} color={light ? "#F5EEDC" : "#A8843C"} />
+      <span className="flex min-w-0 flex-col items-start gap-0.5 md:gap-1">
+        <Wordmark className={`${h} w-auto max-w-full`} />
+        <span className={`truncate text-[10px] font-semibold sm:text-[11px] ${light ? "text-gold-light" : "text-gold"}`}>{SITE.tagline}</span>
       </span>
     </Link>
   );
@@ -45,13 +46,14 @@ type BtnProps = {
   external?: boolean;
 };
 export function Button({ href, children, variant = "primary", className = "", external }: BtnProps) {
+  className = `shine ${className}`;
   const styles = {
     primary: "bg-ink text-parchment hover:bg-black",
-    gold: "bg-gold text-white hover:bg-[#967434]",
+    gold: "bg-gold text-white hover:bg-[#6c521f]",
     outline: "border-[1.5px] border-ink text-ink hover:bg-ink hover:text-parchment",
     "outline-light": "border-[1.5px] border-gold-light text-parchment hover:bg-gold-light hover:text-ink",
   }[variant];
-  const cls = `inline-flex items-center justify-center gap-2 rounded-md px-7 py-3.5 text-[17px] font-bold transition-colors ${styles} ${className}`;
+  const cls = `press inline-flex items-center justify-center gap-2 rounded-md px-7 py-3.5 text-[17px] font-bold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-12px_rgba(30,26,22,.55)] active:translate-y-0 active:shadow-none ${styles} ${className}`;
   if (external)
     return (
       <a href={href} className={cls} target="_blank" rel="noopener noreferrer">
@@ -65,38 +67,75 @@ export function Button({ href, children, variant = "primary", className = "", ex
   );
 }
 
-export function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) {
+export function SectionHeading({ eyebrow, title, intro, light = false }: { eyebrow: string; title: string; intro?: string; light?: boolean }) {
   return (
-    <div className="mb-10 flex flex-col items-center gap-3 text-center">
-      <span className="text-sm font-semibold tracking-wide text-gold">{eyebrow}</span>
-      <h2 className="font-serif text-3xl font-bold md:text-[38px]">{title}</h2>
+    <div className="mb-8 flex flex-col items-center gap-3 text-center md:mb-12">
+      <span className={`flex items-center gap-3 text-sm font-semibold tracking-[0.2em] ${light ? "text-gold-light" : "text-gold"}`}>
+        <span className="h-px w-8 bg-current opacity-60" />
+        {eyebrow}
+        <span className="h-px w-8 bg-current opacity-60" />
+      </span>
+      <h2 className="font-serif text-[28px] font-bold leading-tight md:text-4xl lg:text-[42px]">{title}</h2>
+      {intro && <p className={`max-w-2xl text-lg ${light ? "text-gold-light" : "text-muted"}`}>{intro}</p>}
       <Ornament />
     </div>
   );
 }
 
-export function Ornament() {
+/** Gold divider: line · diamond with dots · line */
+export function Ornament({ className = "" }: { className?: string }) {
   return (
-    <svg width="120" height="10" viewBox="0 0 120 10" aria-hidden="true">
-      <rect x="0" y="4.25" width="50" height="1.5" fill="#A8843C" />
-      <path d="M60 0L65 5L60 10L55 5Z" fill="#A8843C" />
-      <rect x="70" y="4.25" width="50" height="1.5" fill="#A8843C" />
+    <svg width="180" height="16" viewBox="0 0 180 16" aria-hidden="true" className={`mx-auto block ${className}`}>
+      <defs>
+        <linearGradient id="orn-l" x1="0" x2="1">
+          <stop offset="0" stopColor="#A8843C" stopOpacity="0" />
+          <stop offset="1" stopColor="#A8843C" />
+        </linearGradient>
+        <linearGradient id="orn-r" x1="1" x2="0">
+          <stop offset="0" stopColor="#A8843C" stopOpacity="0" />
+          <stop offset="1" stopColor="#A8843C" />
+        </linearGradient>
+      </defs>
+      <rect x="0" y="7.4" width="70" height="1.2" fill="url(#orn-l)" />
+      <circle cx="76" cy="8" r="1.6" fill="#A8843C" />
+      <path d="M90 1L97 8L90 15L83 8Z" fill="none" stroke="#A8843C" strokeWidth="1.3" />
+      <path d="M90 5L93 8L90 11L87 8Z" fill="#A8843C" />
+      <circle cx="104" cy="8" r="1.6" fill="#A8843C" />
+      <rect x="110" y="7.4" width="70" height="1.2" fill="url(#orn-r)" />
     </svg>
   );
 }
 
-/** Placeholder until real photos are added (replace with <Image>) */
+/** Product photo from the admin, or a placeholder */
+export function ProductImage({ p, className = "" }: { p: Pick<Product, "imageUrl" | "imageCaption" | "title">; className?: string }) {
+  if (p.imageUrl)
+    return <FadeImg src={p.imageUrl} alt={p.title} className={`object-cover ${className}`} loading="lazy" />;
+  return <ImagePlaceholder caption={p.imageCaption} className={className} />;
+}
+
+/** A picture uploaded in the admin, or a placeholder until one is uploaded */
+export function Picture({ src, caption, className = "" }: { src?: string | null; caption: string; className?: string }) {
+  if (src)
+    return <FadeImg src={src} alt={caption.replace(/^תמונה:\s*/, "")} className={`object-cover ${className}`} loading="lazy" />;
+  return <ImagePlaceholder caption={caption} className={className} />;
+}
+
+/** Placeholder until real photos are added */
 export function ImagePlaceholder({ caption, className = "" }: { caption: string; className?: string }) {
   return (
-    <div className={`flex flex-col items-center justify-center gap-2 bg-scroll text-muted ${className}`} role="img" aria-label={caption}>
-      <Quill className="h-10 w-10 opacity-60" color="#C9B48A" />
-      <span className="px-4 text-center text-sm">{caption}</span>
+    <div className={`paper relative flex flex-col items-center justify-center gap-2 overflow-hidden bg-scroll text-muted ${className}`} role="img" aria-label={caption}>
+      <span aria-hidden="true" className="font-stam pointer-events-none absolute inset-0 flex select-none items-center justify-center text-[9rem] leading-none text-gold/10">
+        {caption.replace(/^תמונה:\s*/, "").trim()[0] ?? "א"}
+      </span>
+      <Quill className="relative h-10 w-10 opacity-60" color="#C9B48A" />
+      <span className="relative px-4 text-center text-sm">{caption}</span>
     </div>
   );
 }
 
-export function StockBadge({ status }: { status: StockStatus }) {
+export function StockBadge({ status }: { status: StockStatus | "out" }) {
   const s = {
+    out: "bg-[#ECECEC] text-[#555]",
     in: "bg-[#E3F2E8] text-[#1F7A45]",
     low: "bg-[#FFF1DC] text-[#9A6A00]",
     mto: "bg-[#EFE9DF] text-muted",
@@ -119,24 +158,13 @@ export function WhatsAppIcon({ className = "h-6 w-6" }: { className?: string }) 
   );
 }
 
-export function WhatsAppFab() {
-  return (
-    <a
-      href={whatsappLink("שלום מור, הגעתי מהאתר ואשמח לשאול")}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="שיחה בוואטסאפ"
-      className="fixed bottom-6 left-6 z-40 flex h-16 w-16 items-center justify-center rounded-full bg-whatsapp text-white shadow-lg transition-transform hover:scale-105"
-    >
-      <WhatsAppIcon className="h-8 w-8" />
-    </a>
-  );
-}
-
 export function PageTitle({ crumbs, title, intro }: { crumbs: { href?: string; label: string }[]; title: string; intro?: string }) {
   return (
-    <section className="bg-parchment">
-      <div className="container-site py-12">
+    <section className="paper relative overflow-hidden border-b border-line bg-parchment">
+      <span aria-hidden="true" className="font-stam pointer-events-none absolute -top-6 left-4 select-none text-[140px] leading-none text-gold/10 md:-top-8 md:left-24 md:text-[220px]">
+        {title.trim()[0]}
+      </span>
+      <div className="container-site relative py-10 md:py-14">
         <nav aria-label="פירורי לחם" className="mb-3 text-sm text-muted">
           {crumbs.map((c, i) => (
             <span key={i}>
@@ -145,8 +173,9 @@ export function PageTitle({ crumbs, title, intro }: { crumbs: { href?: string; l
             </span>
           ))}
         </nav>
-        <h1 className="font-serif text-4xl font-bold md:text-5xl">{title}</h1>
-        {intro && <p className="mt-3 max-w-3xl text-lg text-muted">{intro}</p>}
+        <h1 className="font-serif text-[34px] font-black leading-tight md:text-5xl lg:text-[56px]">{title}</h1>
+        <div className="mt-3 h-[3px] w-16 rounded bg-gradient-to-l from-gold to-gold-light" />
+        {intro && <p className="mt-4 max-w-3xl text-lg leading-8 text-muted">{intro}</p>}
       </div>
     </section>
   );

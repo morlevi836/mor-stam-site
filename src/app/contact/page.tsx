@@ -1,21 +1,23 @@
 import type { Metadata } from "next";
 import RequestForm from "@/components/RequestForm";
 import { PageTitle } from "@/components/ui";
-import { SITE, whatsappLink } from "@/lib/site";
+import { telHref, waLink } from "@/lib/site";
+import { getSettings } from "@/lib/data";
 
 export const metadata: Metadata = { title: "צור קשר" };
 
-export default function Contact() {
+export default async function Contact() {
+  const s = await getSettings();
   const ways = [
-    { t: "וואטסאפ", v: `${SITE.phoneDisplay} – הכי מהיר`, href: whatsappLink("שלום מור, הגעתי מהאתר"), cta: "כתבו לי" },
-    { t: "טלפון", v: `${SITE.phoneDisplay} · א׳–ה׳ 9:00–20:00`, href: SITE.phoneHref, cta: "התקשרו" },
-    { t: "מייל", v: SITE.email, href: `mailto:${SITE.email}`, cta: "שלחו מייל" },
-    { t: "איסוף עצמי", v: "בתיאום מראש – הכתובת תישלח בוואטסאפ", href: whatsappLink("שלום מור, אשמח לתאם איסוף"), cta: "תיאום" },
+    { t: "וואטסאפ", v: `${s.phoneDisplay} – הכי מהיר`, href: waLink(s, "שלום מור, הגעתי מהאתר"), cta: "כתבו לי" },
+    { t: "טלפון", v: `${s.phoneDisplay} · ${s.hours}`, href: telHref(s), cta: "התקשרו" },
+    { t: "מייל", v: s.email, href: `mailto:${s.email}`, cta: "שלחו מייל" },
+    { t: "איסוף עצמי", v: s.pickupArea, href: waLink(s, "שלום מור, אשמח לתאם איסוף"), cta: "תיאום" },
   ];
   return (
     <>
       <PageTitle crumbs={[{ href: "/", label: "דף הבית" }, { label: "צור קשר" }]} title="צור קשר" intro="דברו איתי איך שנוח לכם – אני זמין בוואטסאפ, בטלפון ובמייל." />
-      <section className="container-site grid gap-12 py-16 lg:grid-cols-2">
+      <section className="container-site grid gap-10 py-12 md:grid-cols-2 md:py-16 lg:gap-12">
         <div className="flex flex-col gap-4">
           <h2 className="font-serif text-3xl font-bold">בואו נדבר</h2>
           {ways.map((w) => (

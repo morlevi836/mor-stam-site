@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { PageTitle } from "@/components/ui";
-import { SITE } from "@/lib/site";
+import { getSettings } from "@/lib/data";
 
 export const metadata: Metadata = { title: "תקנון ומדיניות פרטיות" };
 
 // Draft only – should be reviewed by a professional before launch.
-export default function Terms() {
+export default async function Terms() {
+  const s = await getSettings();
   return (
     <>
       <PageTitle crumbs={[{ href: "/", label: "דף הבית" }, { label: "תקנון" }]} title="תקנון ומדיניות פרטיות" intro="טיוטה – יעודכן לפני העלייה לאוויר." />
@@ -17,7 +18,7 @@ export default function Terms() {
         <h2>ביטולים והחזרות</h2>
         <p>מוצרים שנכתבים בהזמנה אישית אינם ניתנים להחזרה לאחר תחילת הכתיבה. בשאר המקרים יחולו הוראות חוק הגנת הצרכן.</p>
         <h2>פרטיות</h2>
-        <p>הפרטים שתמסרו (שם, טלפון, כתובת) משמשים רק לטיפול בפנייה ובהזמנה, ואינם מועברים לצד שלישי מלבד חברת המשלוחים וחברת הסליקה. לשאלות: {SITE.email}</p>
+        <p>הפרטים שתמסרו (שם, טלפון, כתובת) משמשים רק לטיפול בפנייה ובהזמנה, ואינם מועברים לצד שלישי מלבד חברת המשלוחים וחברת הסליקה. לשאלות: {s.email}</p>
       </section>
     </>
   );

@@ -1,67 +1,69 @@
 import type { Metadata } from "next";
-import { ImagePlaceholder, PageTitle, SectionHeading, Button } from "@/components/ui";
+import { Picture, PageTitle, SectionHeading, Button } from "@/components/ui";
+import { getCertificates, getSettings } from "@/lib/data";
+import { lines } from "@/lib/site";
 
 export const metadata: Metadata = { title: "אודות", description: "מור לוי, סופר סת״ם מוסמך ממכון עליה." };
 
-const VALUES = [
-  ["הלכה", "כתיבה בהקפדה על כל דין והלכה, בכל סוגי הכתב."],
-  ["הידור", "קלף ודיו מובחרים, ותשומת לב לכל קוץ ותג."],
-  ["בדיקה", "הגהת מחשב ובדיקה ידנית לכל פריט שיוצא."],
-  ["יחס אישי", "זמין בוואטסאפ ובטלפון, מלווה אתכם עד הסוף."],
-];
-
-export default function About() {
+export default async function About() {
+  const [s, certs] = await Promise.all([getSettings(), getCertificates()]);
+  const values = lines(s.aboutValues).map((l) => {
+    const [t, ...d] = l.split("|");
+    return [t.trim(), d.join("|").trim()] as const;
+  });
   return (
     <>
-      <PageTitle crumbs={[{ href: "/", label: "דף הבית" }, { label: "אודות" }]} title="אודות" intro="נעים להכיר – מור לוי, סופר סת״ם מוסמך ממכון עליה." />
-      <section className="container-site grid items-center gap-14 py-20 lg:grid-cols-2">
+      <PageTitle crumbs={[{ href: "/", label: "דף הבית" }, { label: "אודות" }]} title="אודות" intro={s.aboutIntro} />
+      <section className="container-site grid items-center gap-10 py-14 md:grid-cols-2 md:py-20 lg:gap-14">
         <div className="flex flex-col gap-5">
           <span className="text-sm font-semibold text-gold">הסיפור שלי</span>
-          <h2 className="font-serif text-4xl font-bold md:text-5xl">כתיבה מתוך שליחות</h2>
-          <p className="text-xl leading-8 text-muted">
-            הדרך שלי לכתיבת סת״ם התחילה מאהבה לאותיות ולקדושה שבהן. למדתי את המלאכה לעומק – את ההלכות ואת צורות האותיות –
-            וקיבלתי הסמכה ממכון עליה.
-          </p>
-          <p className="text-xl leading-8 text-muted">
-            אני כותב לאט ובכוונה, ומקפיד שכל לקוח יקבל יחס אישי – מהשיחה הראשונה ועד שהמזוזה על הדלת או שהתפילין על היד.
-          </p>
+          <h2 className="font-serif text-4xl font-bold md:text-5xl">{s.aboutTitle}</h2>
+          {lines(s.aboutText).map((t, i) => (
+            <p key={i} className="text-xl leading-8 text-muted">{t}</p>
+          ))}
           <div><Button href="/contact">דברו איתי</Button></div>
         </div>
-        <ImagePlaceholder caption="תמונה: מור לוי בשולחן הכתיבה" className="aspect-[6/7] rounded-xl" />
+        <Picture src={s.aboutImage} caption="תמונה: מור לוי בשולחן הכתיבה" className="aspect-[6/7] w-full rounded-xl" />
       </section>
-      <section className="bg-parchment py-20">
-        <div className="container-site">
-          <SectionHeading eyebrow="אמינות" title="תעודות והסכמות" />
-          <div className="grid gap-8 md:grid-cols-3">
-            {[
-              ["תעודת הסמכה לסופר סת״ם", "מכון עליה"],
-              ["הסכמה", "מכתב המלצה מרב"],
-              ["הסכמה", "מכתב המלצה נוסף"],
-            ].map(([t, s], i) => (
-              <figure key={i} className="rounded-md border-[1.5px] border-gold bg-white p-6 text-center">
-                <ImagePlaceholder caption="סריקת המסמך" className="mb-4 aspect-[3/2]" />
-                <figcaption>
-                  <p className="font-serif text-xl font-bold">{t}</p>
-                  <p className="text-sm text-muted">{s}</p>
-                </figcaption>
-              </figure>
-            ))}
+      {certs.length > 0 && (
+        <section className="bg-parchment py-20">
+          <div className="container-site">
+            <SectionHeading eyebrow="אמינות" title="תעודות והסכמות" />
+            <div className="grid gap-8 md:grid-cols-3">
+              {certs.map((c, i) => (
+                <figure key={i} className="rounded-md border-[1.5px] border-gold bg-white p-6 text-center">
+                  {c.image_url ? (
+                    <a href={c.image_url} target="_blank" rel="noopener noreferrer" className="mb-4 block">
+                      <Picture src={c.image_url} caption={c.title} className="aspect-[3/2] w-full object-contain" />
+                    </a>
+                  ) : (
+                    <Picture caption="סריקת המסמך" className="mb-4 aspect-[3/2]" />
+                  )}
+                  <figcaption>
+                    <p className="font-serif text-xl font-bold">{c.title}</p>
+                    {c.subtitle && <p className="text-sm text-muted">{c.subtitle}</p>}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
-      <section className="py-20">
-        <div className="container-site">
-          <SectionHeading eyebrow="על מה אני מקפיד" title="העקרונות שלי" />
-          <div className="grid gap-6 md:grid-cols-4">
-            {VALUES.map(([t, d]) => (
-              <div key={t} className="rounded-xl border border-line bg-parchment p-7">
-                <h3 className="mb-2 font-serif text-2xl font-bold">{t}</h3>
-                <p className="text-muted">{d}</p>
-              </div>
-            ))}
+        </section>
+      )}
+      {values.length > 0 && (
+        <section className="py-20">
+          <div className="container-site">
+            <SectionHeading eyebrow="על מה אני מקפיד" title="העקרונות שלי" />
+            <div className="grid gap-6 md:grid-cols-4">
+              {values.map(([t, d]) => (
+                <div key={t} className="rounded-xl border border-line bg-parchment p-7">
+                  <h3 className="mb-2 font-serif text-2xl font-bold">{t}</h3>
+                  <p className="text-muted">{d}</p>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
     </>
   );
 }

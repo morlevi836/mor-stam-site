@@ -11,6 +11,7 @@ export default function ShopView({ products, groups }: { products: Product[]; gr
   const [active, setActive] = useState<Record<string, string[]>>({});
   const [sort, setSort] = useState<Sort>("recommended");
   const [showFilters, setShowFilters] = useState(false);
+  const [q, setQ] = useState("");
 
   const toggle = (g: string, v: string) =>
     setActive((a) => {
@@ -21,7 +22,9 @@ export default function ShopView({ products, groups }: { products: Product[]; gr
   const activeCount = Object.values(active).reduce((n, v) => n + v.length, 0);
 
   const list = useMemo(() => {
+    const term = q.trim();
     const filtered = products.filter((p) =>
+      (!term || `${p.title} ${p.short} ${p.description}`.includes(term)) &&
       Object.entries(active).every(([gid, vals]) => {
         if (!vals.length) return true;
         const g = p.options.find((o) => o.id === gid);
@@ -31,7 +34,7 @@ export default function ShopView({ products, groups }: { products: Product[]; gr
     if (sort === "recommended") return filtered;
     const key = (p: Product) => priceRange(p)?.[0] ?? Number.MAX_SAFE_INTEGER;
     return [...filtered].sort((a, b) => (sort === "low" ? key(a) - key(b) : key(b) - key(a)));
-  }, [products, active, sort]);
+  }, [products, active, sort, q]);
 
   const filterPanel = (
     <div className="flex flex-col gap-6">
@@ -73,6 +76,10 @@ export default function ShopView({ products, groups }: { products: Product[]; gr
     <div className="container-site grid gap-10 py-10 lg:grid-cols-[300px_1fr]">
       <aside className="hidden h-fit rounded-xl border border-line bg-white p-6 lg:block">{filterPanel}</aside>
       <div>
+        <label className="mb-4 block">
+          <span className="sr-only">חיפוש בקטגוריה</span>
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="חיפוש…" className="w-full rounded-lg border border-line bg-white px-4 py-3 outline-none focus:border-gold md:max-w-sm" />
+        </label>
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <span className="text-muted">מיון:</span>
@@ -104,14 +111,14 @@ export default function ShopView({ products, groups }: { products: Product[]; gr
           </div>
         </div>
         {list.length ? (
-          <div className="grid grid-cols-2 gap-4 md:gap-7 xl:grid-cols-3">
+          <div key={list.map((p) => p.slug).join()} className="stagger grid grid-cols-2 gap-4 md:gap-7 xl:grid-cols-3">
             {list.map((p) => (
               <ProductCard key={p.slug} p={p} />
             ))}
           </div>
         ) : (
           <p className="rounded-xl bg-parchment p-8 text-center text-lg">
-            לא נמצאו מוצרים עם הסינון הזה. <button className="font-bold text-gold" onClick={() => setActive({})}>ניקוי הסינון</button>
+            {products.length === 0 ? "המוצרים בקטגוריה הזו יעלו בקרוב. בינתיים אפשר לשאול אותי בוואטסאפ או בעמוד צור קשר." : <>לא נמצאו מוצרים עם הסינון הזה. <button className="font-bold text-gold" onClick={() => setActive({})}>ניקוי הסינון</button></>}
           </p>
         )}
       </div>
