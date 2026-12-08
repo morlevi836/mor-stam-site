@@ -46,11 +46,31 @@ const OPTIONS: { key: Exclude<keyof Prefs, "size">; label: string; icon: string 
   { key: "focus", label: "הדגשת פוקוס מקלדת", icon: "⌨" },
 ];
 
+/** Opens the accessibility menu from anywhere (phone menu, footer…) */
+export function openA11yMenu() {
+  window.dispatchEvent(new Event("open-a11y"));
+}
+
 export default function A11yMenu() {
   const [open, setOpen] = useState(false);
   const [p, setP] = useState<Prefs>(EMPTY);
   const panel = useRef<HTMLDivElement>(null);
   const toggleBtn = useRef<HTMLButtonElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const close = useCallback(() => {
+    setOpen(false);
+    (opener.current ?? toggleBtn.current)?.focus();
+  }, []);
+
+  // opened from the phone menu / footer
+  useEffect(() => {
+    const on = () => {
+      opener.current = document.activeElement as HTMLElement | null;
+      setOpen(true);
+    };
+    window.addEventListener("open-a11y", on);
+    return () => window.removeEventListener("open-a11y", on);
+  }, []);
   const admin = usePathname().startsWith("/admin");
 
   useEffect(() => {
@@ -71,14 +91,11 @@ export default function A11yMenu() {
     if (!open) return;
     panel.current?.querySelector<HTMLElement>("button")?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        toggleBtn.current?.focus();
-      }
+      if (e.key === "Escape") close();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [open, close]);
 
   // keyboard shortcut: Alt + A opens the menu
   useEffect(() => {
@@ -96,35 +113,39 @@ export default function A11yMenu() {
   const active = p.size > 0 || OPTIONS.some((o) => p[o.key]);
 
   return (
-    <div className="a11y-menu fixed bottom-4 right-4 z-[60] md:bottom-6 md:right-6" dir="rtl">
+    <div className="a11y-menu fixed bottom-6 right-6 z-[60]" dir="rtl">
       <button
         ref={toggleBtn}
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          opener.current = null;
+          setOpen((o) => !o);
+        }}
         aria-expanded={open}
         aria-controls="a11y-panel"
         aria-label="תפריט נגישות (Alt+A)"
         title="תפריט נגישות (Alt+A)"
-        className="relative flex h-12 w-12 items-center justify-center rounded-full bg-[#1F4E9C] text-white shadow-xl ring-[3px] ring-white transition-transform hover:scale-105 md:h-14 md:w-14 md:ring-4"
+        className="relative hidden h-14 w-14 items-center justify-center rounded-full bg-[#1F4E9C] text-white shadow-xl ring-4 ring-white transition-transform hover:scale-105 md:flex"
       >
-        <svg viewBox="0 0 24 24" className="h-7 w-7 md:h-8 md:w-8" fill="currentColor" aria-hidden="true">
+        <svg viewBox="0 0 24 24" className="h-8 w-8" fill="currentColor" aria-hidden="true">
           <circle cx="12" cy="4" r="2" />
           <path d="M19 7.5c-2.2.6-4.6.9-7 .9s-4.8-.3-7-.9l-.5 1.8c1.8.5 3.7.8 5.5 1V13l-2 8h2l1.9-6.5h.2L14 21h2l-2-8v-2.7c1.8-.2 3.7-.5 5.5-1z" />
         </svg>
         {active && <span className="absolute -left-0.5 -top-0.5 h-4 w-4 rounded-full border-2 border-white bg-[#2E9D5B]" aria-hidden="true" />}
       </button>
 
+      {open && <button type="button" aria-label="סגירת תפריט הנגישות" tabIndex={-1} onClick={close} className="fixed inset-0 bg-black/40 md:hidden" />}
       {open && (
         <div
           ref={panel}
           id="a11y-panel"
           role="dialog"
           aria-label="הגדרות נגישות"
-          className="absolute bottom-[60px] right-0 flex max-h-[min(78vh,640px)] w-[330px] max-w-[calc(100vw-2rem)] md:bottom-[72px] flex-col overflow-hidden rounded-2xl bg-white text-[#111] shadow-2xl ring-1 ring-black/10 animate-[page-in_0.25s_ease_both]"
+          className="fixed inset-x-3 bottom-3 flex max-h-[85dvh] flex-col md:absolute md:inset-x-auto md:bottom-[72px] md:right-0 md:max-h-[min(78vh,640px)] md:w-[330px] overflow-hidden rounded-2xl bg-white text-[#111] shadow-2xl ring-1 ring-black/10 animate-[page-in_0.25s_ease_both]"
         >
           <div className="flex items-center justify-between bg-[#1F4E9C] px-5 py-4 text-white">
             <h2 className="text-lg font-bold" style={{ fontFamily: "Arial, sans-serif" }}>תפריט נגישות</h2>
-            <button type="button" onClick={() => { setOpen(false); toggleBtn.current?.focus(); }} aria-label="סגירת תפריט הנגישות" className="flex h-8 w-8 items-center justify-center rounded-full text-xl hover:bg-white/15">✕</button>
+            <button type="button" onClick={close} aria-label="סגירת תפריט הנגישות" className="flex h-8 w-8 items-center justify-center rounded-full text-xl hover:bg-white/15">✕</button>
           </div>
           <div className="flex flex-col gap-4 overflow-y-auto p-4" style={{ fontFamily: "Arial, sans-serif" }}>
             <div>

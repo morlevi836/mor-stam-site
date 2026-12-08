@@ -25,7 +25,7 @@
   --font-sans: "Assistant", "Heebo", system-ui, sans-serif;
   --font-stam: "Stam Sefarad", "Frank Ruhl Libre", serif;
 
-  --animate-marquee: marquee 60s linear infinite;
+  --animate-marquee: marquee 40s linear infinite;
   --animate-float: float 7s ease-in-out infinite;
   --animate-page-in: page-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-bump: bump 0.6s ease;
@@ -81,8 +81,8 @@
   to { transform: none; }
 }
 @keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(50%); }
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(50%, 0, 0); }
 }
 @keyframes float {
   0%, 100% { transform: translateY(0) rotate(-2deg); }
@@ -293,7 +293,9 @@ img.fade-img.loaded { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; transition: none; }
-  .animate-marquee, .animate-float, .animate-quill, .ink-draw path, .skeleton, .stagger > * { animation: none !important; }
+  .animate-float, .animate-quill, .ink-draw path, .skeleton, .stagger > * { animation: none !important; }
+  /* the letters band keeps moving, very slowly (it has its own pause button) */
+  .animate-marquee { animation-duration: 140s !important; }
   .ink-draw path { fill-opacity: 1; stroke-dashoffset: 0; }
   img.fade-img { opacity: 1; transition: none; }
   html { scroll-behavior: auto; }

@@ -4,9 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { NAV, SITE, waLink } from "@/lib/site";
-import { Logo } from "./ui";
+import { WhatsAppIcon, Logo } from "./ui";
 import { useBasket, useSettings } from "./providers";
 import { useMember } from "./member";
+import { openA11yMenu } from "./A11yMenu";
 
 export default function Header() {
   const pathname = usePathname();
@@ -129,10 +130,22 @@ export default function Header() {
                 {member.session ? "האזור האישי" : "כניסה / הרשמה"}
               </Link>
             </li>
-            <li className="pt-6">
-              <a href={waLink(s)} className="block rounded-md bg-gold py-3.5 text-center font-bold text-white">
+            <li className="flex flex-col gap-3 pt-6">
+              <a href={waLink(s)} className="flex items-center justify-center gap-2 rounded-md bg-whatsapp py-3.5 font-bold text-white">
+                <WhatsAppIcon className="h-5 w-5" />
                 דברו איתי בוואטסאפ
               </a>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  openA11yMenu();
+                }}
+                className="flex items-center justify-center gap-2 rounded-md border border-white/25 py-3.5 font-bold text-parchment"
+              >
+                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true"><circle cx="12" cy="4" r="2" /><path d="M19 7.5c-2.2.6-4.6.9-7 .9s-4.8-.3-7-.9l-.5 1.8c1.8.5 3.7.8 5.5 1V13l-2 8h2l1.9-6.5h.2L14 21h2l-2-8v-2.7c1.8-.2 3.7-.5 5.5-1z" /></svg>
+                תפריט נגישות
+              </button>
             </li>
           </ul>
         </nav>

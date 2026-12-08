@@ -91,9 +91,9 @@ export function WhatsAppFab() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="שיחה בוואטסאפ"
-      className="fixed bottom-4 left-4 z-40 flex h-13 w-13 items-center justify-center rounded-full bg-whatsapp text-white shadow-lg transition-transform hover:scale-105 md:bottom-6 md:left-6 md:h-15 md:w-15"
+      className="fixed bottom-6 left-6 z-40 hidden h-15 w-15 items-center justify-center rounded-full bg-whatsapp text-white shadow-lg transition-transform hover:scale-105 md:flex"
     >
-      <WhatsAppIcon className="h-7 w-7 md:h-8 md:w-8" />
+      <WhatsAppIcon className="h-8 w-8" />
     </a>
   );
 }

@@ -18,7 +18,7 @@ export default function ScrollTop() {
     <button
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
       aria-label="חזרה לראש העמוד"
-      className={`fixed bottom-[76px] left-5 z-40 flex h-11 w-11 md:bottom-[104px] md:left-8 md:h-12 md:w-12 items-center justify-center rounded-full border border-gold/40 bg-ink text-gold-light shadow-xl transition-all duration-500 hover:-translate-y-1 hover:bg-gold hover:text-white ${
+      className={`fixed bottom-4 left-4 z-40 flex h-11 w-11 md:bottom-[104px] md:left-8 md:h-12 md:w-12 items-center justify-center rounded-full border border-gold/40 bg-ink text-gold-light shadow-xl transition-all duration-500 hover:-translate-y-1 hover:bg-gold hover:text-white ${
         show ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0"
       }`}
     >

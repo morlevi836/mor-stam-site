@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { A11yButton } from "./A11yButton";
 import { getCategories, getSettings } from "@/lib/data";
 import { SITE, telHref, waLink } from "@/lib/site";
 import { Logo } from "./ui";
@@ -39,6 +40,7 @@ export default async function Footer() {
             <li><Link href="/account" className="hover:text-parchment">האזור האישי · הרשמה</Link></li>
             <li><Link href="/terms" className="hover:text-parchment">תקנון ומדיניות פרטיות</Link></li>
             <li><Link href="/accessibility" className="hover:text-parchment">הצהרת נגישות</Link></li>
+            <li><A11yButton /></li>
           </ul>
         </div>
         <div>
@@ -53,7 +55,7 @@ export default async function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <div className="container-site flex flex-wrap justify-between gap-2 pb-24 pt-6 text-sm text-[#a39a8e] md:pb-6">
+        <div className="container-site flex flex-wrap justify-between gap-2 pb-20 pt-6 text-sm text-[#a39a8e] md:pb-6">
           <span>© 2026 {SITE.name} · {SITE.tagline}</span>
         </div>
       </div>

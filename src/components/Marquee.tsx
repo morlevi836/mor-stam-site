@@ -9,13 +9,18 @@ export default function Marquee({ letters }: { letters: string[] }) {
     <div className="group relative overflow-hidden border-y border-gold-bright/30 bg-ink py-5">
       <div
         aria-hidden="true"
-        className="animate-marquee flex w-max gap-12 whitespace-nowrap group-hover:[animation-play-state:paused]"
+        className="animate-marquee flex w-max whitespace-nowrap will-change-transform [backface-visibility:hidden] md:group-hover:[animation-play-state:paused]"
         style={paused ? { animationPlayState: "paused" } : undefined}
       >
-        {[...letters, ...letters, ...letters, ...letters].map((l, i) => (
-          <span key={i} className="font-stam text-5xl leading-none text-gold-light/80">
-            {l}
-            <span className="mx-6 inline-block h-1.5 w-1.5 rotate-45 bg-gold-bright/60 align-middle" />
+        {/* two identical copies → moving by half the width loops seamlessly */}
+        {[0, 1].map((copy) => (
+          <span key={copy} className="flex shrink-0">
+            {[...letters, ...letters].map((l, i) => (
+              <span key={i} className="flex items-center font-stam text-4xl leading-none text-gold-light/80 md:text-5xl">
+                <span className="px-5 md:px-6">{l}</span>
+                <span className="inline-block h-1.5 w-1.5 rotate-45 bg-gold-bright/60" />
+              </span>
+            ))}
           </span>
         ))}
       </div>
